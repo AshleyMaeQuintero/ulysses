@@ -1,0 +1,855 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.guide { max-width: 680px; padding: 0 0 2rem; }
+.hero { padding: 2rem 0 1.5rem; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.5rem; }
+.hero-eyebrow { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: 0.5rem; }
+.hero h1 { font-size: 32px; font-weight: 500; color: var(--color-text-primary); font-family: var(--font-serif); line-height: 1.2; margin-bottom: 0.4rem; }
+.hero-sub { font-size: 15px; color: var(--color-text-secondary); }
+.tab-bar { display: flex; gap: 0; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.5rem; overflow-x: auto; }
+.tab { font-size: 13px; padding: 8px 16px; cursor: pointer; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -0.5px; white-space: nowrap; background: none; border-top: none; border-left: none; border-right: none; }
+.tab:hover { color: var(--color-text-primary); }
+.tab.active { color: var(--color-text-primary); border-bottom: 2px solid var(--color-text-primary); font-weight: 500; }
+.section { display: none; }
+.section.active { display: block; }
+
+.overview-block { margin-bottom: 1.5rem; }
+.overview-block h2 { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.6rem; }
+.overview-block p { font-size: 14px; color: var(--color-text-secondary); line-height: 1.75; }
+.overview-block p + p { margin-top: 0.6rem; }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.theme-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.9rem 1rem; }
+.theme-card .label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: 4px; }
+.theme-card .title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.theme-card .desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.55; }
+
+.structure-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 1.5rem; table-layout: fixed; }
+.structure-table th { text-align: left; padding: 6px 8px; font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--color-text-tertiary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.structure-table td { padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); vertical-align: top; line-height: 1.5; font-size: 12px; }
+.structure-table tr:last-child td { border-bottom: none; }
+.structure-table td:first-child { color: var(--color-text-primary); font-weight: 500; }
+.part-header td { background: var(--color-background-secondary); font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--color-text-tertiary) !important; font-weight: 400 !important; padding: 5px 8px !important; }
+
+.ep-list { display: flex; flex-direction: column; }
+.ep-item { border-bottom: 0.5px solid var(--color-border-tertiary); }
+.ep-header { display: flex; align-items: center; gap: 10px; padding: 12px 4px; cursor: pointer; }
+.ep-header:hover .ep-title { color: var(--color-text-primary); }
+.ep-num-badge { width: 28px; height: 28px; border-radius: 50%; background: var(--color-background-secondary); font-size: 12px; font-weight: 500; text-align: center; line-height: 28px; color: var(--color-text-secondary); flex-shrink: 0; }
+.ep-meta { flex: 1; }
+.ep-title { font-size: 15px; font-weight: 500; color: var(--color-text-secondary); transition: color 0.15s; }
+.ep-subtitle { font-size: 12px; color: var(--color-text-tertiary); margin-top: 1px; }
+.ep-chevron { font-size: 16px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+.ep-item.open .ep-chevron { transform: rotate(180deg); }
+.ep-item.open .ep-title { color: var(--color-text-primary); }
+.ep-body { display: none; padding: 0 4px 16px; }
+.ep-item.open .ep-body { display: block; }
+
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 7px; margin-bottom: 12px; }
+.mcard { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.6rem 0.8rem; }
+.mcard .ml { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: 2px; }
+.mcard .mv { font-size: 12px; color: var(--color-text-primary); line-height: 1.4; }
+
+.ep-prose { font-size: 13px; color: var(--color-text-secondary); line-height: 1.7; margin-bottom: 10px; }
+.ep-prose strong { font-weight: 500; color: var(--color-text-primary); }
+.ep-section-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-tertiary); margin: 12px 0 6px; }
+
+.scene-list { display: flex; flex-direction: column; gap: 0; margin-bottom: 10px; }
+.scene { display: flex; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.scene:last-child { border-bottom: none; }
+.scene-num { width: 20px; height: 20px; border-radius: 50%; background: var(--color-background-secondary); font-size: 11px; text-align: center; line-height: 20px; color: var(--color-text-tertiary); flex-shrink: 0; font-weight: 500; margin-top: 1px; }
+.scene-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+.scene-text { font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; }
+
+.allusions-wrap { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+.allusion { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.65rem 0.85rem; }
+.allusion-head { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; }
+.allusion-source { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.allusion-type { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-tertiary); }
+.allusion-text { font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; }
+
+.motif-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 7px; margin-bottom: 10px; }
+.motif { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.65rem 0.8rem; }
+.motif-title { font-size: 12px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+.motif-text { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+
+.quote-block { border-left: 2px solid var(--color-border-secondary); padding: 0.5rem 0 0.5rem 0.9rem; margin-bottom: 8px; }
+.quote-text { font-size: 13px; font-family: var(--font-serif); color: var(--color-text-primary); line-height: 1.65; margin-bottom: 3px; }
+.quote-ctx { font-size: 11px; color: var(--color-text-tertiary); line-height: 1.5; }
+
+.char-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.char-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 0.8rem 0.9rem; }
+.char-avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; margin-bottom: 6px; }
+.char-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1px; }
+.char-role { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 5px; }
+.char-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.55; }
+
+.sendprompt-btn { font-size: 12px; padding: 5px 12px; border-radius: var(--border-radius-md); cursor: pointer; margin-top: 8px; margin-right: 6px; }
+.book-section-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-tertiary); padding: 10px 4px 6px; border-top: 0.5px solid var(--color-border-tertiary); margin-top: 4px; }
+.book-section-label:first-child { border-top: none; margin-top: 0; }
+
+.tips-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.tips-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--color-text-secondary); line-height: 1.6; }
+.tip-icon { color: var(--color-text-tertiary); font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+</style>
+
+<div class="guide">
+  <h2 class="sr-only">Complete reading guide to Ulysses by James Joyce — overview, structure, chapter breakdowns with scenes, allusions and motifs, and reading tips.</h2>
+  <div class="hero">
+    <p class="hero-eyebrow">Reading Guide</p>
+    <h1>Ulysses</h1>
+    <p class="hero-sub">James Joyce — published 1922 &nbsp;·&nbsp; 18 episodes &nbsp;·&nbsp; One day in Dublin</p>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('overview')">Overview</button>
+    <button class="tab" onclick="switchTab('structure')">Structure</button>
+    <button class="tab" onclick="switchTab('episodes')">Episodes</button>
+    <button class="tab" onclick="switchTab('tips')">How to read it</button>
+  </div>
+
+  <div id="tab-overview" class="section active">
+    <div class="overview-block">
+      <h2>What is it?</h2>
+      <p>Ulysses is a novel by James Joyce set entirely on a single day — 16 June 1904 — in Dublin, Ireland. It follows three main characters across 18 episodes that loosely correspond to the 24 books of Homer's Odyssey. What looks like one uneventful Thursday becomes a labyrinthine meditation on consciousness, identity, language, Ireland, and what it means to be human.</p>
+      <p>It is widely considered the greatest novel in the English language and one of the most difficult. Its difficulty is not a barrier — it is the point. Joyce builds a system where every page rewards re-reading and every sentence is richer the more you bring to it.</p>
+    </div>
+    <div class="overview-block">
+      <h2>The three main characters</h2>
+      <p><strong>Stephen Dedalus</strong> — a young, proud Irish writer, grieving his mother and estranged from faith and family. He is Joyce's Telemachus and Hamlet figure, searching for a spiritual father.</p>
+      <p><strong>Leopold Bloom</strong> — a Jewish-Irish advertising canvasser, middle-aged, generous, humiliated. He is Joyce's Ulysses and Everyman, wandering Dublin while his wife receives a lover at home.</p>
+      <p><strong>Molly Bloom</strong> — a concert soprano, sensuous and sharp, whose 45-page unpunctuated interior monologue closes the novel. She is Penelope: waiting, but not passively.</p>
+    </div>
+    <div class="theme-grid">
+      <div class="theme-card"><div class="label">Theme</div><div class="title">Exile &amp; belonging</div><div class="desc">Both Stephen and Bloom are outsiders. Ireland itself is in cultural exile under British rule.</div></div>
+      <div class="theme-card"><div class="label">Theme</div><div class="title">Fatherhood &amp; sonhood</div><div class="desc">Bloom lost a son; Stephen lost his mother and rejects his father. Their brief meeting suggests a symbolic adoption.</div></div>
+      <div class="theme-card"><div class="label">Theme</div><div class="title">Consciousness &amp; time</div><div class="desc">Stream of consciousness captures how the mind actually works — associative, digressive, haunted by memory.</div></div>
+      <div class="theme-card"><div class="label">Theme</div><div class="title">Language &amp; style</div><div class="desc">Each episode has its own literary style. The novel is also a history of English prose.</div></div>
+      <div class="theme-card"><div class="label">Theme</div><div class="title">Ireland &amp; colonialism</div><div class="desc">Anti-Irish racism, Catholic nationalism, British occupation, and the trauma of the Famine haunt every conversation.</div></div>
+      <div class="theme-card"><div class="label">Theme</div><div class="title">Sex &amp; the body</div><div class="desc">Each episode is assigned a bodily organ. Physical life — eating, desire, death — is treated with radical frankness.</div></div>
+      <div class="theme-card"><div class="label">Theme</div><div class="title">Jewishness &amp; otherness</div><div class="desc">Bloom is Dublin's scapegoat and its moral centre. His Jewishness marks him as permanently foreign in his own city.</div></div>
+      <div class="theme-card"><div class="label">Theme</div><div class="title">Art &amp; the artist</div><div class="desc">Stephen's aesthetic theories debate the nature of artistic creation throughout the novel.</div></div>
+    </div>
+  </div>
+
+  <div id="tab-structure" class="section">
+    <div class="overview-block">
+      <h2>The Gilbert &amp; Linati schemas</h2>
+      <p>Joyce sent two schemas to friends — Carlo Linati (1920) and Stuart Gilbert (1930) — mapping the novel's hidden architecture. Each episode has a Homeric correspondence, a time, an organ, an art, and a dominant technique. Treat them as a reward for returning to the text.</p>
+    </div>
+    <table class="structure-table">
+      <thead><tr><th style="width:22%">#&nbsp;Episode</th><th style="width:18%">Homer</th><th style="width:10%">Time</th><th style="width:24%">Organ / Art</th><th style="width:26%">Technique</th></tr></thead>
+      <tbody>
+        <tr class="part-header"><td colspan="5">Part I — The Telemachiad (Stephen)</td></tr>
+        <tr><td>1 Telemachus</td><td>Odyssey I</td><td>8 AM</td><td>— / Theology</td><td>Narrative (young)</td></tr>
+        <tr><td>2 Nestor</td><td>Odyssey III</td><td>10 AM</td><td>— / History</td><td>Catechism (personal)</td></tr>
+        <tr><td>3 Proteus</td><td>Odyssey IV</td><td>11 AM</td><td>— / Philology</td><td>Monologue (male)</td></tr>
+        <tr class="part-header"><td colspan="5">Part II — The Odyssey (Bloom)</td></tr>
+        <tr><td>4 Calypso</td><td>Odyssey I</td><td>8 AM</td><td>Kidney / Economics</td><td>Narrative (mature)</td></tr>
+        <tr><td>5 Lotus Eaters</td><td>Odyssey IX</td><td>10 AM</td><td>Genitals / Botany</td><td>Narcissism</td></tr>
+        <tr><td>6 Hades</td><td>Odyssey XI</td><td>11 AM</td><td>Heart / Religion</td><td>Incubism</td></tr>
+        <tr><td>7 Aeolus</td><td>Odyssey X</td><td>Noon</td><td>Lungs / Rhetoric</td><td>Enthymemic</td></tr>
+        <tr><td>8 Lestrygonians</td><td>Odyssey X</td><td>1 PM</td><td>Oesophagus / Architecture</td><td>Peristaltic</td></tr>
+        <tr><td>9 Scylla &amp; Charybdis</td><td>Odyssey XII</td><td>2 PM</td><td>Brain / Literature</td><td>Dialectic</td></tr>
+        <tr><td>10 Wandering Rocks</td><td>Not in Homer</td><td>3 PM</td><td>Blood / Mechanics</td><td>Labyrinth</td></tr>
+        <tr><td>11 Sirens</td><td>Odyssey XII</td><td>4 PM</td><td>Ear / Music</td><td>Fuga per canonem</td></tr>
+        <tr><td>12 Cyclops</td><td>Odyssey IX</td><td>5 PM</td><td>Muscle / Politics</td><td>Gigantism</td></tr>
+        <tr><td>13 Nausicaa</td><td>Odyssey VI</td><td>8 PM</td><td>Eye / Painting</td><td>Tumescence/Detumescence</td></tr>
+        <tr><td>14 Oxen of the Sun</td><td>Odyssey XII</td><td>10 PM</td><td>Womb / Medicine</td><td>Embryonic development</td></tr>
+        <tr><td>15 Circe</td><td>Odyssey X</td><td>Midnight</td><td>Locomotor / Magic</td><td>Hallucination</td></tr>
+        <tr class="part-header"><td colspan="5">Part III — The Nostos (Return)</td></tr>
+        <tr><td>16 Eumaeus</td><td>Odyssey XIV</td><td>1 AM</td><td>Nerves / Navigation</td><td>Narrative (old)</td></tr>
+        <tr><td>17 Ithaca</td><td>Odyssey XVII</td><td>2 AM</td><td>Skeleton / Science</td><td>Catechism (impersonal)</td></tr>
+        <tr><td>18 Penelope</td><td>Odyssey XXIII</td><td>∞</td><td>Flesh / —</td><td>Monologue (female)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="tab-episodes" class="section">
+    <div class="ep-list" id="ep-list"></div>
+  </div>
+
+  <div id="tab-tips" class="section">
+    <div class="overview-block">
+      <h2>Before you start</h2>
+      <p>Most readers who abandon Ulysses do so because they approach it like a conventional novel. It isn't one. The pleasure is not plot — it's language, texture, allusion, and the slow accumulation of a world.</p>
+    </div>
+    <ul class="tips-list" style="margin-bottom:1.5rem">
+      <li><i class="ti ti-book tip-icon" aria-hidden="true"></i><span><strong>Read a companion simultaneously.</strong> Don Gifford's <em>Ulysses Annotated</em> is the standard reference. Harry Blamires' <em>The New Bloomsday Book</em> gives a plain-English paraphrase of every paragraph.</span></li>
+      <li><i class="ti ti-map tip-icon" aria-hidden="true"></i><span><strong>Get the schemas early.</strong> Read Stuart Gilbert's episode breakdown before you begin. Knowing that episode 11 is a musical fugue changes how you hear its prose.</span></li>
+      <li><i class="ti ti-alert-triangle tip-icon" aria-hidden="true"></i><span><strong>Episode 3 (Proteus) is the wall.</strong> Pure stream-of-consciousness philosophy. Push through it — everything after is more grounded.</span></li>
+      <li><i class="ti ti-alert-triangle tip-icon" aria-hidden="true"></i><span><strong>Episode 14 (Oxen of the Sun) is the second wall.</strong> It parodies the entire history of English prose. Read with Gifford open, or enjoy the rhythm and trust the context.</span></li>
+      <li><i class="ti ti-file-text tip-icon" aria-hidden="true"></i><span><strong>Read <em>Dubliners</em> and <em>Portrait of the Artist</em> first.</strong> Both are short and brilliant; both give indispensable backstory.</span></li>
+      <li><i class="ti ti-headphones tip-icon" aria-hidden="true"></i><span><strong>Listen while you read.</strong> The Jim Norton / Marcella Riordan audiobook (Naxos, 1994) is superb. Irish voices bring the dialogue alive.</span></li>
+      <li><i class="ti ti-star tip-icon" aria-hidden="true"></i><span><strong>Surrender to not understanding everything.</strong> Joyce put in enough puzzles to keep scholars arguing for centuries. The goal is to inhabit the novel, not decode it.</span></li>
+    </ul>
+    <div class="overview-block">
+      <h2>Recommended editions</h2>
+      <p><strong>Gabler edition (Vintage):</strong> The standard scholarly text, prepared from Joyce's manuscripts. Most paperbacks use it. <strong>Oxford World's Classics (2008):</strong> Good introduction by Jeri Johnson with helpful notes.</p>
+    </div>
+    <div class="overview-block">
+      <h2>Key secondary texts</h2>
+      <p>Don Gifford &amp; Robert Seidman, <em>Ulysses Annotated</em> (1988) — indispensable. Harry Blamires, <em>The New Bloomsday Book</em> — best plain-English guide. Stuart Gilbert, <em>James Joyce's Ulysses</em> (1930) — first full critical study, endorsed by Joyce. Richard Ellmann, <em>James Joyce</em> (biography, 1959) — the definitive life.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const AV_COLORS = ['av-s','av-m','av-t','av-h'];
+const AV_STYLES = [
+  'background:var(--color-background-info);color:var(--color-text-info)',
+  'background:var(--color-background-warning);color:var(--color-text-warning)',
+  'background:var(--color-background-success);color:var(--color-text-success)',
+  'background:var(--color-background-secondary);color:var(--color-text-secondary)'
+];
+
+const episodes = [
+  {
+    num:1, title:"Telemachus", subtitle:"Martello tower, Sandycove · 8 AM",
+    homer:"Telemachus (Odyssey I)", time:"8 AM", organ:"None", art:"Theology", technique:"Narrative (young)", pov:"Stephen Dedalus",
+    setting:"The Martello tower at Sandycove shared by Stephen, Buck Mulligan, and Haines, a visiting Englishman.",
+    summary:"Buck Mulligan opens with a mock mass, holding his shaving bowl like a chalice and intoning the Introibo ad altare Dei. Stephen is oppressed by Mulligan's mockery of his grief, by Haines studying him like a specimen, and by guilt over refusing to pray at his dying mother's bedside. Mulligan takes the tower key and two pence for the milk — taking everything Stephen has. Stephen resolves he will not return to the tower that night.",
+    characters:[
+      {init:"SD", name:"Stephen Dedalus", role:"Telemachus / Hamlet", style:0, desc:"Young, grieving, too proud. Refuses to perform a faith he doesn't hold. Feels usurped in his own home."},
+      {init:"BM", name:"Buck Mulligan", role:"Antinous / Usurper", style:1, desc:"Gregarious, brilliant, cruel. Performs a mock mass. Holds the tower key — literally and symbolically."},
+      {init:"H", name:"Haines", role:"The colonial presence", style:3, desc:"An Englishman collecting Irish folklore. Benignly condescending — one of Stephen's 'two masters.'"}
+    ],
+    scenes:[
+      {title:"Mock mass on the rooftop", text:"Mulligan bears his shaving bowl aloft like a chalice, intoning the Latin Mass. The sacred made farcical — his yellow dressing gown a vestment, the bowl a chalice. Parody requires knowledge of the original to land."},
+      {title:"Stephen's grief and Mulligan's cruelty", text:"Mulligan accuses Stephen of killing his mother by refusing to pray. The guilt is real. His mother appears in vision: 'a ghostly light on the tortured face' with 'the faint odour of wetted ashes.'"},
+      {title:"The old milkwoman", text:"An old woman delivers milk. She is Ireland itself — deferential to the coloniser Haines, ignoring the artist Stephen. She mistakes Irish for French. Joyce's bitter emblem of a nation that doesn't recognise its own."},
+      {title:"The tower key surrendered", text:"Mulligan asks for the key and the milk money — taking everything. Haines proposes a book 'of your sayings': the artist as subject, not author. Stephen gives up the key; he is effectively homeless."}
+    ],
+    allusions:[
+      {source:"The Catholic Mass", type:"Religion", text:"'Introibo ad altare Dei' — the priest's opening words in the Tridentine Latin Mass. Shaving equipment as sacred vessels; the tower as church."},
+      {source:"Homer — Odyssey I–IV", type:"Classical", text:"Telemachus seeks his absent father while suitors devour his household. Stephen lacks a father; Mulligan/Haines have taken over his home."},
+      {source:"Hamlet", type:"Shakespeare", text:"Stephen = Hamlet: prince whose kingdom is usurped, haunted by a parent's ghost, paralysed between thought and action. Mulligan = Claudius and Horatio simultaneously."},
+      {source:"Matthew Arnold — Hellenism &amp; Hebraism", type:"Criticism", text:"Mulligan invites Stephen into a pagan Hellenic world ('our great sweet mother' — the sea). Stephen, steeped in Catholic guilt, cannot go there."},
+      {source:"The cracked looking glass", type:"Symbol", text:"Oscar Wilde: 'The cracked looking glass of a servant is the symbol of Irish art.' Joyce accepts and transforms the insult — the crack is the condition of seeing multiple partial truths."},
+      {source:"Kevin Egan, Fenian exile in Paris", type:"Irish history", text:"A forgotten patriot living out his exile in cheap Paris bars — the committed nationalist abandoned by the cause he served. Stephen's memory of him is tender and melancholic."}
+    ],
+    motifs:[
+      {title:"Usurpation", text:"The key, the tower, the household taken. Recurs: Boylan/Bloom, Britain/Ireland, suitors/Telemachus."},
+      {title:"White &amp; gold vs. black", text:"Mulligan's yellow gown and the sunlit sea = life, body, paganism. Stephen's mourning black = guilt, the Church."},
+      {title:"The mother's ghost", text:"First appearance of May Dedalus — 'the faint odour of wetted ashes.' She haunts Stephen until ep. 15."},
+      {title:"The drowned man", text:"Mulligan mentions a man drowned off Sandycove. This image recurs throughout the novel."},
+      {title:"Two masters", text:"'I am the servant of two masters: the imperial British state and the holy Roman catholic and apostolic church.' The novel is about refusing both."},
+      {title:"The ashplant", text:"Stephen's walking stick — artist's weapon, conductor's baton, sword. He will smash a chandelier with it in ep. 15."}
+    ],
+    quotes:[
+      {text:"Stately, plump Buck Mulligan came from the stairhead, bearing a bowl of lather on which a mirror and a razor lay crossed.", ctx:"The novel's first sentence. 'Stately, plump' is instantly comic. The crossed mirror and razor suggest a crucifix — and the instruments of vanity and violence."},
+      {text:"I am the servant of two masters, Stephen said, an English and an Italian... And a third, Stephen said, there is who wants me for odd jobs.", ctx:"England (empire), Rome (Church), and Mulligan (compromise). All three claim Stephen. The novel is his slow refusal of all three."}
+    ]
+  },
+  {
+    num:2, title:"Nestor", subtitle:"Mr Deasy's school, Dalkey · 10 AM",
+    homer:"Nestor (Odyssey III)", time:"10 AM", organ:"None", art:"History", technique:"Catechism (personal)", pov:"Stephen Dedalus",
+    setting:"A school in Dalkey where Stephen teaches. After class he visits headmaster Mr Deasy, who pays him and asks him to deliver a letter about foot-and-mouth disease to the press.",
+    summary:"Stephen teaches a history lesson, listens to a student recite, and gives another a sovereign. He reflects: 'History is a nightmare from which I am trying to awake.' Mr Deasy, a pompous Unionist anti-Semite, lectures him on economy and thrift, and hands over his wages with the air of a favour. Deasy's letter about cattle disease is his bid for immortality — the wise old man who knows things.",
+    characters:[
+      {init:"SD", name:"Stephen Dedalus", role:"Telemachus seeking counsel", style:0, desc:"Bored by teaching, sharp in asides. Gives a boy a sovereign for sport — his own money, gone as soon as received."},
+      {init:"D", name:"Mr Deasy", role:"Nestor — wise counsellor (false)", style:3, desc:"Unionist, anti-Semitic headmaster. Confident, wrong. His famous line: 'Ireland never persecuted the Jews — she never let them in.'"}
+    ],
+    scenes:[
+      {title:"The history lesson", text:"Stephen teaches about Pyrrhus and the battle of Asculum. The boys recite. He meditates: 'Was it that I who bore sway on that field and won no victory?' History as nightmare, as fixed actuality — the possible has been crushed into the actual."},
+      {title:"The boy and the riddle", text:"A lonely, slow boy asks Stephen a riddle: the fox who buries his grandmother. Stephen doesn't know the answer. A small emblem of his own situation — he too buries something he cannot name."},
+      {title:"Mr Deasy pays Stephen", text:"Deasy counts out the coins with complacent wisdom. He lectures on money and economy. 'Put but money in thy purse' — he misquotes Iago without irony."},
+      {title:"The letter and the anti-Semitism", text:"Deasy hands Stephen a letter about foot-and-mouth disease and asks him to deliver it to two newspaper editors. As Stephen leaves, Deasy shouts his punchline about Ireland and the Jews — a joke he is very pleased with."}
+    ],
+    allusions:[
+      {source:"Homer's Nestor", type:"Classical", text:"Nestor in the Odyssey is the garrulous, well-meaning old counsellor full of advice of limited use. Deasy maps exactly: wise in appearance, wrong in substance."},
+      {source:"Aristotle on time and possibility", type:"Philosophy", text:"Stephen's meditation on the schoolroom: 'What if that nightmare gave way and his vision were realer than their actuality?' The distinction between the possible and the actual haunts the whole Telemachiad."},
+      {source:"Shakespeare — Iago / Othello", type:"Shakespeare", text:"Deasy misquotes 'Put money in thy purse' — Iago's cynical advice — as genuine wisdom. A comic emblem of his whole character."},
+      {source:"The Pyrrhic victory", type:"Classical history", text:"Stephen's lesson on Pyrrhus: a victory won at such cost it cannot be called a victory. Applies to his own situation — any assertion against Mulligan, against the Church, will cost more than it gains."}
+    ],
+    motifs:[
+      {title:"History as nightmare", text:"Stephen's central formulation: 'History is a nightmare from which I am trying to awake.' Ireland's history specifically — famine, rebellion, failure, repetition."},
+      {title:"The boy's riddle", text:"'The fox burying his grandmother.' No answer is given. A small knot of grief and inexplicability Stephen carries through the day."},
+      {title:"Anti-Semitism", text:"First explicit instance in the novel. Prepares us for Bloom — the Jew who is Dublin's moral centre — and for the hostility he faces."}
+    ],
+    quotes:[
+      {text:"History, Stephen said, is a nightmare from which I am trying to awake.", ctx:"Stephen's most quoted line. The personal and political collapse: his mother's history, Ireland's history, the fixed past that cannot be changed."},
+      {text:"Ireland, they say, has the honour of being the only country which never persecuted the Jews... because she never let them in.", ctx:"Deasy's 'joke.' His self-satisfaction in saying it is the point. The novel will immediately prove him wrong by giving us Bloom."}
+    ]
+  },
+  {
+    num:3, title:"Proteus", subtitle:"Sandymount Strand · 11 AM",
+    homer:"Proteus (Odyssey IV)", time:"11 AM", organ:"None", art:"Philology", technique:"Monologue (male)", pov:"Stephen Dedalus",
+    setting:"Stephen walks alone on Sandymount Strand, watching the tide, lost in thought. No plot. Almost entirely interior.",
+    summary:"Stephen meditates on epistemology, perception, language, his Paris years, his dead mother, Kevin Egan the Irish exile, a drowned man, a dog. The episode opens with 'Ineluctable modality of the visible' — Aristotle's theory of perception — and never really leaves that level. He composes a poem in his head, urinates, and decides against swimming. The most demanding episode in the novel; also one of the most beautiful.",
+    characters:[
+      {init:"SD", name:"Stephen Dedalus", role:"Proteus — shifting, alone", style:0, desc:"At his most interior and abstract. Every thought triggers another. He is testing the limits of what the mind can hold."}
+    ],
+    scenes:[
+      {title:"'Ineluctable modality of the visible'", text:"Stephen closes his eyes while walking to test whether the world still exists when not perceived. Aristotle, Berkeley, and Aquinas jostle in his mind. He opens his eyes: it does. The joke and the philosophy are one."},
+      {title:"Memory of Paris and Kevin Egan", text:"Stephen drifts into memory: Paris, cheap wine, Kevin Egan the exiled Fenian. Egan is a forgotten man — passionate, now irrelevant, sustained only by memory. Stephen's own Paris adventure has ended the same way."},
+      {title:"The dog, the drowned man", text:"A dog runs on the beach. A cocklepicker woman in the distance. He thinks of a drowned man expected to surface soon, and the dog that might eat him. Death, the body, the sea — all three Protean shapes."},
+      {title:"The poem composed, the urination", text:"Stephen composes a poem on a scrap of paper torn from Deasy's letter — a beautiful small act of creation. Then he urinates. Both acts are equally present in the prose."}
+    ],
+    allusions:[
+      {source:"Aristotle — De Anima / diaphane", type:"Philosophy", text:"'Ineluctable modality of the visible.' Aristotle's theory that sight works through a transparent medium. Stephen tests it empirically by closing his eyes."},
+      {source:"George Berkeley — esse est percipi", type:"Philosophy", text:"To be is to be perceived. If Stephen closes his eyes, does the world cease? He tests Berkeley's idealism against his own boot on the shingle."},
+      {source:"Jakob Böhme", type:"Mysticism", text:"The German mystic's idea of signatures — all visible things are signs of invisible realities. Stephen's meditation on 'signatures of all things I am here to read.'"},
+      {source:"Dante — La Vita Nuova", type:"Literary", text:"Stephen's memory of Paris invokes Dante's early love poetry and his self-exile from Florence. The artist in exile as archetype."},
+      {source:"The Agenbite of Inwit", type:"Language", text:"Middle English for 'remorse of conscience' — a phrase that surfaces repeatedly. Stephen's guilt wears medieval dress because the Church gave him medieval categories to think with."}
+    ],
+    motifs:[
+      {title:"Shape-shifting (Proteus)", text:"Proteus the sea-god changes shape when seized. Stephen seizes experience through thought, but it keeps changing. The tide itself is Protean."},
+      {title:"The drowned man", text:"Recurs from ep. 1. A body expected to surface. Death made literal and physical — not symbolic. One of the novel's recurring memento mori."},
+      {title:"Signatures of all things", text:"'Signatures of all things I am here to read.' The world as text, waiting to be interpreted — Stephen's artistic ambition stated in Böhmean terms."}
+    ],
+    quotes:[
+      {text:"Ineluctable modality of the visible: at least that if no more, thought through my eyes.", ctx:"The episode's first line. 'Ineluctable' = unavoidable. The visible world forces itself on us whether we think about it or not. Stephen tries to think his way out of experience and can't."},
+      {text:"Signatures of all things I am here to read, seaspawn and seawrack, the nearing tide, that rusty boot.", ctx:"The world as text — everything legible if you know how to read. The 'rusty boot' is the Joycean joke: the sublime and the discarded are equally present."}
+    ]
+  },
+  {
+    num:4, title:"Calypso", subtitle:"7 Eccles Street · 8 AM",
+    homer:"Calypso (Odyssey I — parallel to ep. 1)", time:"8 AM", organ:"Kidney", art:"Economics", technique:"Narrative (mature)", pov:"Leopold Bloom",
+    setting:"The Bloom household at 7 Eccles Street. Bloom makes breakfast for Molly, buys a kidney, and retrieves a letter from his wife's lover.",
+    summary:"We meet Leopold Bloom. He fries a kidney with pleasure, feeds the cat, thinks about the Orient and metempsychosis, makes Molly's breakfast, and goes to the butcher's. A letter from Blazes Boylan — Molly's concert manager and lover — arrives addressed to Molly. Bloom reads a letter from Milly (his daughter). He eats, defecates in the outhouse reading a story, and returns to find Molly has been reading a novel.",
+    characters:[
+      {init:"LB", name:"Leopold Bloom", role:"Ulysses / Everyman", style:0, desc:"Warm, curious, sensuous. Fries a kidney with genuine pleasure. His inner voice is compassionate and observant — everything Stephen's is not."},
+      {init:"MB", name:"Molly Bloom", role:"Calypso / Penelope", style:1, desc:"Heard but not yet seen fully. In bed. Receives Boylan's letter. She is the island that holds Bloom."}
+    ],
+    scenes:[
+      {title:"The cat, the kidney, the kitchen", text:"Bloom feeds the cat, fries a kidney, watches it curl in the pan. His inner voice is sensory, tender, curious. 'Mr Leopold Bloom ate with relish the inner organs of beasts and fowls.' The body — eating, smelling, touching — is Bloom's mode of being in the world."},
+      {title:"Boylan's letter", text:"A cream envelope addressed to Molly. Bloom sees Blazes Boylan in the street from the butcher's. He looks away. He knows. He does not confront. His strategy is endurance — and complicity."},
+      {title:"Metempsychosis", text:"Molly asks what 'metempsychosis' means — the transmigration of souls. Bloom explains it gently. The word recurs throughout the novel as 'met him pike hoses' in Molly's distorted memory — the comic persistence of ideas."},
+      {title:"The outhouse", text:"Bloom reads Titbits in the outhouse. The body at its most basic. Joyce refuses to look away. The defecation and the reading are equally present — literature and bodily function share the same paragraph."}
+    ],
+    allusions:[
+      {source:"Calypso (Odyssey V)", type:"Classical", text:"Calypso keeps Odysseus on her island for seven years. Molly holds Bloom at 7 Eccles Street — not by force but by the reality of home, habit, and unconfronted infidelity."},
+      {source:"Agendath Netaim — Palestine / the Promised Land", type:"Jewish / colonial", text:"A pamphlet at the butcher's about a Zionist land scheme. Bloom's reverie about Palestine and orange groves — his sense of belonging and not-belonging, Jewish identity and diaspora."},
+      {source:"Plumtree's Potted Meat", type:"Irony / advertisement", text:"An ad below the obituaries: 'What is home without Plumtree's Potted Meat? Incomplete.' Bloom notices the juxtaposition. 'Potted meat' will become an ironic image for the Bloom marriage — Boylan's visit 'potting' Molly."},
+      {source:"Metempsychosis / 'met him pike hoses'", type:"Language", text:"The transmigration of souls. Molly's mishearing will recur. Joyce uses it to show how ideas persist and transform in ordinary consciousness — the philosophical made domestic."}
+    ],
+    motifs:[
+      {title:"The kidney and the body", text:"Bloom's assigned organ is the kidney. His sensory pleasure in food, smell, and physical life distinguishes him totally from the cerebral Stephen."},
+      {title:"Boylan — named but unseen", text:"Boylan's name appears early. He is the shadow over the whole day — the rival Bloom will not directly face."},
+      {title:"Milly's letter", text:"Bloom's daughter is in Mullingar as a photographer's assistant. Her cheerful letter contains an unconscious parallel: she too has a young admirer. The family pattern mirrors."}
+    ],
+    quotes:[
+      {text:"Mr Leopold Bloom ate with relish the inner organs of beasts and fowls. He liked thick giblet soup, nutty gizzards, a stuffed roast heart, liver slices fried with crustcrumbs.", ctx:"Bloom's introduction. The contrast with Stephen's opening — pure body vs. pure mind — is total and deliberate."},
+      {text:"Metempsychosis... it's Greek: from the Greek. That means the transmigration of souls.", ctx:"Bloom explains philosophy to Molly over breakfast. The mundane and the metaphysical share the same kitchen. The novel in miniature."}
+    ]
+  },
+  {
+    num:5, title:"Lotus Eaters", subtitle:"Westland Row · 10 AM",
+    homer:"Lotus Eaters (Odyssey IX)", time:"10 AM", organ:"Genitals", art:"Botany / Chemistry", technique:"Narcissism", pov:"Leopold Bloom",
+    setting:"Bloom collects a letter at the post office under the alias 'Henry Flower', meets an acquaintance at a chemist's, and visits a church.",
+    summary:"Bloom drifts through the morning in a narcotic, passive mood. He picks up a flirtatious letter from Martha Clifford (his postal pen pal), observes a Catholic communion service with anthropological detachment, orders a lotion from the chemist's, and imagines a warm bath. Everyone Bloom meets is in some form of stupor — religious, social, or chemical. The episode is hypnotic, meditative, and funny.",
+    characters:[
+      {init:"LB", name:"Leopold Bloom", role:"Odysseus among the Lotus Eaters", style:0, desc:"Pleasantly passive today. His 'Henry Flower' persona — romantic, flirtatious, escapist — is the self he performs for Martha."},
+      {init:"MC", name:"Martha Clifford", role:"Unseen pen pal", style:3, desc:"Writes flirtatious letters to 'Henry Flower.' Her misspelling of 'naught' as 'naughty' gives Bloom a small erotic charge."}
+    ],
+    scenes:[
+      {title:"The post office — Henry Flower", text:"Bloom collects Martha's letter under his pseudonym. He reads it carefully, enjoying its mixture of reproach and desire. She misspells 'naught' as 'naughty' — he notices and is charmed."},
+      {title:"The Catholic church — an anthropological visit", text:"Bloom wanders into a communion service and watches with curious detachment. 'The priest droned on... Shut your eyes and open your mouth.' The Eucharist observed as ritual narcosis — 'Eating bits of a corpse.' Irreverent, honest, oddly tender."},
+      {title:"The chemist — lotion for Molly", text:"Bloom orders a skin lotion for Molly. He thinks about scents and the chemistry of perfume. The body as botany — flowers, oils, absorption."},
+      {title:"The fantasy of the warm bath", text:"'He foresaw his pale body reclined in it at full, naked, in a womb of warmth.' One of Bloom's most characteristic reveries — the body at rest, weightless, dissolved."}
+    ],
+    allusions:[
+      {source:"Homer's Lotus Eaters (Odyssey IX)", type:"Classical", text:"Odysseus's men eat the lotus flower and forget their homeward journey. Bloom's morning is all forgetting and drifting — tobacco, communion wafers, warm baths, romantic letters."},
+      {source:"Don Giovanni — Mozart / Da Ponte", type:"Music", text:"'Henry Flower' echoes Don Giovanni's many aliases. Bloom's postal seduction of Martha is a comic version of the Don's conquests. The opera will haunt ep. 11."},
+      {source:"The Eucharist as narcotic", type:"Religion", text:"'This is my body.' Bloom watches communion and thinks of it as a kind of drugging — bread as lotus. Joyce is not being merely blasphemous; he is noting how all ritual has a pharmacological function."},
+      {source:"Botany and chemistry — alkaloids, perfumes", type:"Science", text:"The episode's art is botany. Plants that sedate, intoxicate, perfume, heal. Bloom's mind is unusually attuned to chemistry — he thinks in processes and transformations."}
+    ],
+    motifs:[
+      {title:"Stupor and escape", text:"Tobacco, church, warm baths, fantasy letters. Every character Bloom meets today wants to be somewhere else."},
+      {title:"Henry Flower / Don Giovanni", text:"Bloom's romantic alter ego. The novel gives Bloom a secret inner life — modest, slightly absurd, completely human."},
+      {title:"The lotion", text:"Ordered for Molly. A small domestic tenderness. Bloom tends to Molly even while she deceives him — his love is not contingent on reciprocity."}
+    ],
+    quotes:[
+      {text:"He foresaw his pale body reclined in it at full, naked, in a womb of warmth, oiled by scented melting soap, softly laved.", ctx:"Bloom's bath fantasy. Warmth, dissolution, return to the womb. His imagination is consistently sensory, domestic, and consoling."}
+    ]
+  },
+  {
+    num:6, title:"Hades", subtitle:"Glasnevin Cemetery · 11 AM",
+    homer:"Hades (Odyssey XI)", time:"11 AM", organ:"Heart", art:"Religion", technique:"Incubism", pov:"Leopold Bloom",
+    setting:"Bloom rides in a carriage to Glasnevin Cemetery for the funeral of Paddy Dignam, with Simon Dedalus, Martin Cunningham, and Jack Power.",
+    summary:"The carriage passes Blazes Boylan in the street — a moment of private humiliation. The men discuss death, suicide, and Dignam's drinking. At the graveside Bloom meditates on decomposition and the practical mechanics of burial. He notices a mysterious figure in a macintosh whose identity is never explained. The episode is grave, tender, and darkly comic.",
+    characters:[
+      {init:"LB", name:"Leopold Bloom", role:"Odysseus in Hades", style:0, desc:"Meditative, humane, excluded. He can't join the Catholic prayers. He thinks practically about death while everyone else performs grief."},
+      {init:"SD2", name:"Simon Dedalus", role:"Stephen's father — shade", style:3, desc:"Weeps at his wife's grave. Broken, charming, useless. His grief is real but his ability to act on it is nil."},
+      {init:"?", name:"The man in the macintosh", role:"Unknown", style:3, desc:"Appears at the grave, is listed among the mourners as 'Macintosh' by a journalist who doesn't know him. Never identified. One of the novel's great mysteries."}
+    ],
+    scenes:[
+      {title:"The carriage ride — Boylan spotted", text:"The carriage crosses Dublin. Bloom sees Boylan and looks away. Simon Dedalus weeps. The men make small talk around death. Bloom thinks about Rudy — his dead infant son."},
+      {title:"At the graveside", text:"The priest intones the prayers. Bloom cannot join in — he is Jewish, outside the Catholic ritual. He observes. He thinks about how quickly the body decomposes. He notices the man in the macintosh."},
+      {title:"Bloom's meditation on death", text:"'Once you are dead you are dead.' Bloom refuses consolation. He thinks practically: worms, gases, the chemistry of decay. But also with deep tenderness — he thinks of Rudy, of his father's suicide."},
+      {title:"The man in the macintosh", text:"A stranger no one knows appears at the funeral. A journalist lists him among the mourners as 'Macintosh.' He will recur in the novel and never be identified — Joyce's deliberate unsolvable puzzle."}
+    ],
+    allusions:[
+      {source:"Homer's Hades (Odyssey XI)", type:"Classical", text:"Odysseus descends to the underworld to speak with the dead. Bloom moves through Dublin's underworld of grief, loss, and the community of mourning."},
+      {source:"Dante's Inferno", type:"Literary", text:"The graveyard as the entrance to an underworld. The carriage as Charon's boat. Bloom as the living man among the dead."},
+      {source:"Rudy Bloom", type:"Novel-internal", text:"Bloom's son who died eleven days after birth. The loss has never healed. Rudy's ghost haunts the novel and will appear in ep. 15."},
+      {source:"Bloom's father — suicide by poison", type:"Novel-internal", text:"Mentioned here for the first time. Rudolf Bloom took his own life. This is why Bloom thinks with special attention about suicide and Dignam's self-destruction through drink."}
+    ],
+    motifs:[
+      {title:"The man in the macintosh", text:"Joyce's great unsolvable mystery. He appears, is named, recurs, and is never explained. A reminder that every crowd contains an unknown."},
+      {title:"Rudy", text:"The dead son. Bloom's deepest wound. His meeting with Stephen later in the day is shadowed by this loss — Stephen as a surrogate Rudy."},
+      {title:"Bloom excluded from Catholic rites", text:"He cannot say the prayers, cannot receive communion. He is always slightly outside the community he lives in."}
+    ],
+    quotes:[
+      {text:"Once you are dead you are dead. That last day idea. Knocking them all up out of their graves. Come forth, Lazarus! And he came fifth and lost the job.", ctx:"Bloom's irreverent private response to the resurrection doctrine. The joke is mechanical — 'came fifth' — but underneath is his absolute refusal of consoling fantasy."}
+    ]
+  },
+  {
+    num:7, title:"Aeolus", subtitle:"Freeman's Journal offices · Noon",
+    homer:"Aeolus (Odyssey X)", time:"Noon", organ:"Lungs", art:"Rhetoric", technique:"Enthymemic", pov:"Bloom then Stephen",
+    setting:"The newspaper offices of the Freeman's Journal and Evening Telegraph. Bloom tries to place an ad; Stephen arrives with Deasy's cattle letter.",
+    summary:"The episode is structured like a newspaper with bold inserted headlines. Characters discuss rhetoric, politics, and Irish oratory. Professor MacHugh recites a famous speech about Moses and the Promised Land. Stephen tells his 'Parable of the Plums.' Nobody achieves anything — wind and hot air fill the episode. Bloom is rejected; Stephen is heard but not understood.",
+    characters:[
+      {init:"LB", name:"Leopold Bloom", role:"Messenger, deflated", style:0, desc:"Tries to place a Keyes ad. Is talked over, dismissed, sent away to phone. Competent but invisible in the world of oratory."},
+      {init:"SD", name:"Stephen Dedalus", role:"Artist among windbags", style:1, desc:"Arrives with Deasy's letter. Tells a parable nobody understands. Aware of his own failure to be heard."},
+      {init:"PM", name:"Professor MacHugh", role:"Rhetor", style:3, desc:"Recites John F. Taylor's famous pro-Irish speech. He loves rhetoric for its own sake — the sound of a well-made sentence."}
+    ],
+    scenes:[
+      {title:"The newspaper office — machinery and talk", text:"The printing presses thunder. Bloom negotiates an ad placement. The office is all noise and wind — the physical production of words."},
+      {title:"The rhetorical debate", text:"MacHugh and the editor debate the great Irish orators. Taylor's speech is recited: Ireland as Israel, the English as Egypt. Beautiful, futile."},
+      {title:"Stephen's Parable of the Plums", text:"Two old women climb Nelson's Pillar and eat plums, spitting the stones over Dublin. A parable of Ireland — or art — that nobody in the room understands. Stephen knows they don't understand."},
+      {title:"Bloom is refused", text:"Bloom's Keyes ad request is sent back to him with conditions. He leaves the office alone. The men of words have no time for the man of commerce."}
+    ],
+    allusions:[
+      {source:"Aeolus, keeper of the winds (Odyssey X)", type:"Classical", text:"Odysseus receives a bag of winds from Aeolus; his crew opens it and they are blown back. The newspaper's winds of rhetoric are equally useless — everything produced, nothing achieved."},
+      {source:"Moses and the Promised Land", type:"Biblical", text:"Taylor's speech: Ireland as Israel enslaved in Egypt (England). Moses refused to worship the golden calf. The Irish language as the lost language of the promised land. Beautiful, politically futile."},
+      {source:"Cicero, Demosthenes, Burke", type:"Classical rhetoric", text:"MacHugh catalogues the great orators with genuine love. The episode is simultaneously a tribute to rhetoric and an exposure of its emptiness."},
+      {source:"Nelson's Pillar", type:"Irish history", text:"A column to an English admiral in the middle of Dublin. Stephen's parable places two Irish women on top of it — neither nationalist nor imperialist, just old and hungry, spitting plum stones."}
+    ],
+    motifs:[
+      {title:"Headlines as formal disruption", text:"Joyce inserts newspaper headlines throughout the episode — the first major formal disruption of the novel. They parody and comment on what follows."},
+      {title:"Hot air and wind", text:"Lungs, breath, rhetoric, newspapers. Everything produced here is hot air. Bloom alone is trying to do something practical."},
+      {title:"Stephen unheard", text:"His parable is brilliant and goes over everyone's head. The artist in society — present, seen, not understood."}
+    ],
+    quotes:[
+      {text:"History, said MacHugh, is a nightmare from which I am trying to awake. From the vantage of sinning against God, said the dean.", ctx:"MacHugh echoes Stephen's phrase from ep. 2 — without knowing its source. Ideas travel through Dublin, disconnected from their origin."}
+    ]
+  },
+  {
+    num:8, title:"Lestrygonians", subtitle:"Davy Byrne's pub · 1 PM",
+    homer:"Lestrygonians (Odyssey X)", time:"1 PM", organ:"Oesophagus", art:"Architecture", technique:"Peristaltic", pov:"Leopold Bloom",
+    setting:"Bloom walks through central Dublin, visits Davy Byrne's pub for a gorgonzola sandwich and burgundy, and narrowly avoids Boylan.",
+    summary:"A cannibalistic, alimentary episode. Food, hunger, and revulsion. Bloom meditates on eating and is disgusted by the lunch counter crowd ('like eating a litter of clumps'). He has a sudden tender memory of his first sexual encounter with Molly on Howth Head. Nearing the National Museum, he spots Boylan and ducks inside to avoid him.",
+    characters:[
+      {init:"LB", name:"Leopold Bloom", role:"Odysseus escaping cannibals", style:0, desc:"More anxious than usual. The approach of Boylan's appointment with Molly (at 4 PM) begins to press. His inner voice swings between revulsion and tenderness."}
+    ],
+    scenes:[
+      {title:"The Burton restaurant — revulsion", text:"Bloom looks into a crowded lunch counter. Men eating messily, wolfing food, talking with full mouths. The Lestrygonians as literal cannibals. He turns away."},
+      {title:"Davy Byrne's — the gorgonzola and burgundy", text:"A gentle pub. Bloom eats a modest lunch and drinks burgundy. The contrast with the Burton: eating as civilised pleasure. He thinks of Nosey Flynn and charitable small talk."},
+      {title:"Howth Head — the erotic memory", text:"'Softly she gave me in my mouth the seedcake warm and chewed.' The novel's great erotic memory: Molly on the hill at Howth, the first yes. Past tense, irrecoverable, more real than the present."},
+      {title:"Boylan spotted — the escape", text:"Bloom sees Boylan's car near the National Museum. He walks fast, eyes averted, ducks into the museum to look at the goddesses. Avoidance as survival strategy."}
+    ],
+    allusions:[
+      {source:"Lestrygonians — man-eating giants (Odyssey X)", type:"Classical", text:"The giants destroy most of Odysseus's fleet by eating his men. The lunch counter crowd are the giants; Davy Byrne's is Odysseus's one surviving ship."},
+      {source:"Howth Head — the seedcake memory", type:"Novel-internal", text:"The novel's emotional centre. Molly and Bloom on the hill, the first yes. Will be echoed in Molly's own memory of it in ep. 18."},
+      {source:"Robert Burton — Anatomy of Melancholy", type:"Literary", text:"Bloom's meditation on hunger and desire echoes Burton's taxonomy of the passions. The body catalogued by a melancholic mind."}
+    ],
+    motifs:[
+      {title:"Eating and being eaten", text:"The episode moves between disgust (Burton) and pleasure (Davy Byrne's). All appetite is potentially cannibalistic. Bloom's hunger for life is set against the crowd's animal feeding."},
+      {title:"The Howth memory", text:"Returns in ep. 18. The one unambiguous moment of tenderness between Bloom and Molly. It has survived everything — infidelity, grief, the passing of years."},
+      {title:"Boylan as shadow", text:"His physical presence in the street makes abstract cuckoldry concrete. Bloom cannot look at him."}
+    ],
+    quotes:[
+      {text:"Softly she gave me in my mouth the seedcake warm and chewed. Mawkish? No. She kissed me. I was kissed. All yielding she tossed my hair.", ctx:"The Howth memory. Past tense, sensory, present. The word 'yielding' will close the novel — Molly's 'yes I said yes I will Yes.'"}
+    ]
+  },
+  {
+    num:9, title:"Scylla and Charybdis", subtitle:"National Library · 2 PM",
+    homer:"Scylla &amp; Charybdis (Odyssey XII)", time:"2 PM", organ:"Brain", art:"Literature", technique:"Dialectic", pov:"Stephen Dedalus",
+    setting:"The National Library. Stephen argues his theory of Hamlet before John Eglinton, AE (George Russell), and other Dublin literati.",
+    summary:"Stephen presents an elaborate, dazzling, and partly tongue-in-cheek theory: that Hamlet is autobiographical, that Shakespeare is the ghost rather than the prince, and that fatherhood is a legal and spiritual fiction. The argument is brilliant and half-believed by its author. Bloom passes through the library briefly, searching for an advertisement. The Telemachus/Ulysses figures nearly meet, then miss.",
+    characters:[
+      {init:"SD", name:"Stephen Dedalus", role:"Dialectician / artist-theorist", style:0, desc:"Argues the theory brilliantly while half-mocking himself for it. 'I believe, O Lord, help my unbelief' — the artist's ironic faith in his own ideas."},
+      {init:"JE", name:"John Eglinton", role:"Scylla or Charybdis", style:3, desc:"A Dublin literary man, sceptical of Stephen's theory. He represents the established literary culture Stephen must navigate."},
+      {init:"AE", name:"AE (George Russell)", role:"Theosophist mystic", style:3, desc:"Represents the Celtic Twilight mysticism Joyce loathed. Vague, spiritual, impractical — the other rock Stephen must steer between."}
+    ],
+    scenes:[
+      {title:"The Hamlet theory stated", text:"Shakespeare is the ghost — not the prince. Ann Hathaway betrayed him; he became the ghost of his own young self. The father = the Son = the Holy Ghost: consubstantiality as literary theory."},
+      {title:"The dialectic — Aristotle vs. Plato", text:"The Scylla and Charybdis of the title are not people but philosophical positions: Aristotle's materialism and Plato's idealism. Stephen steers between them, believing neither fully."},
+      {title:"Bloom passes through", text:"Bloom enters the library to consult a newspaper file. He passes through the argument and out again. Stephen and he nearly meet, don't. The Telemachus seeking his father and the father pass inches apart."},
+      {title:"Stephen's private doubt", text:"'I believe, O Lord, help my unbelief.' He proves his theory with brilliance but does not believe it. The act of making the argument is the point — not the conclusion."}
+    ],
+    allusions:[
+      {source:"Shakespeare — Hamlet, Ann Hathaway, the Globe", type:"Shakespeare", text:"The entire episode. Joyce's Shakespeare theory (Shakespeare as ghost/father) is the novel's major aesthetic argument and a mirror for the Bloom/Stephen dynamic."},
+      {source:"Aristotle vs. Plato", type:"Philosophy", text:"The two rocks between which Stephen steers. Aristotle = the material, the individual. Plato = the universal, the ideal. Stephen is an Aristotelian by training but haunted by Platonic longing."},
+      {source:"Yeats and the Celtic Twilight", type:"Irish literature", text:"AE represents the mystical nationalist literary movement Joyce spent his career arguing against. Stephen's theory is in part a riposte to the vagueness of Irish revivalism."},
+      {source:"Consubstantiality — Father, Son, Holy Ghost", type:"Theology", text:"The theological concept that Father and Son are of the same substance. Stephen applies it to Shakespeare and Hamlet — and to the Bloom/Stephen relationship the novel is building toward."}
+    ],
+    motifs:[
+      {title:"The consubstantial father", text:"The father Stephen lacks is the father Bloom effectively is — to Rudy, to the son he lost. The theological framework shapes the whole day's emotional structure."},
+      {title:"The artist and his theory", text:"Stephen performs the theory with full knowledge that he doesn't quite believe it. Performance and belief are not the same; art requires both."},
+      {title:"Near-miss with Bloom", text:"The closest Stephen and Bloom come before ep. 15. They inhabit the same building, the same argument about fathers and sons, without speaking."}
+    ],
+    quotes:[
+      {text:"He proves by algebra that Hamlet's grandson is Shakespeare's grandfather and that he himself is the ghost of his own father.", ctx:"Mulligan's reductive summary of Stephen's theory (from ep. 1) — but it's also the most precise statement of the novel's central paradox."}
+    ]
+  },
+  {
+    num:10, title:"Wandering Rocks", subtitle:"Dublin, cross-section · 3 PM",
+    homer:"Not in Homer (a rejected route)", time:"3 PM", organ:"Blood", art:"Mechanics", technique:"Labyrinth", pov:"19 characters",
+    setting:"Dublin in cross-section — 19 short vignettes following different characters simultaneously across the city.",
+    summary:"The episode is a miniature city-novel: Father Conmee walks north; Blazes Boylan sends fruit to Molly; Bloom buys a book; Stephen meets his sister Dilly; the Viceregal cavalcade drives through. Each vignette contains a 'crossed' insert from another vignette, creating a montage of the city as organism. The Viceregal cavalcade at the end is a bitter coda — empire on parade.",
+    characters:[
+      {init:"FC", name:"Father Conmee", role:"The Church walking north", style:3, desc:"A Jesuit, leisurely self-satisfied, distributing small indulgences. Power moving through the city invisibly."},
+      {init:"DD", name:"Dilly Dedalus", role:"Stephen's sister — poverty", style:0, desc:"Buying a French primer she can barely afford. Her quiet determination breaks Stephen's heart. He cannot help her."},
+      {init:"BB", name:"Blazes Boylan", role:"The rival", style:1, desc:"Sending fruit and a card to Molly. His confidence is absolute. The countdown to 4 PM accelerates."}
+    ],
+    scenes:[
+      {title:"Father Conmee's walk", text:"The Jesuit walks north, distributing small pieties. A model of the Church moving through Dublin — comfortable, powerful, unmarked. He thinks well of himself."},
+      {title:"Dilly buys a French primer", text:"Stephen meets his sister at a book stall. She has salvaged a penny to buy a French primer. He thinks: 'She is drowning. Agenbite.' He can't save her. He can barely save himself."},
+      {title:"Boylan sends the fruit basket", text:"A card — 'a small time' — and a fruit basket to Molly at Eccles Street. The appointment is set. His ease is complete."},
+      {title:"The Viceregal cavalcade", text:"The Lord Lieutenant's carriage drives through Dublin. Nineteen vignettes converge as different characters watch it pass — a mechanical coda to the city's blood circulation."}
+    ],
+    allusions:[
+      {source:"The Wandering Rocks — Jason's Argo", type:"Classical", text:"The Planctae or Clashing Rocks that Jason's Argo avoided. Joyce places them in the novel as a rejected route — a labyrinth of city life Odysseus (Bloom) must navigate rather than avoid."},
+      {source:"Dante — concentric circles of Hell", type:"Literary", text:"The city mapped in circles. Each vignette is a circle within the larger city — a structural parallel to the Inferno's graduated topology."},
+      {source:"The Viceregal cavalcade as Empire", type:"Irish history", text:"The Lord Lieutenant's ceremonial drive through Dublin: British rule made visible, almost nobody salutes. Joyce records exactly who acknowledges the cavalcade and who doesn't."}
+    ],
+    motifs:[
+      {title:"The city as body", text:"Blood circulates: the episode's organ. The 19 vignettes are the city's blood — each a capillary, together forming a living organism."},
+      {title:"Crossed inserts", text:"Each vignette contains a fragment from another, happening at the same moment elsewhere. The city is simultaneous, not sequential."},
+      {title:"Dilly's drowning", text:"The most heartbreaking moment in the Telemachiad's aftermath. Stephen's inability to save his sister from poverty is his failure made concrete."}
+    ],
+    quotes:[
+      {text:"She is drowning. Agenbite. Save her. All against us. She will drown me with her, eyes and hair. Lank coils of seaweed hair around me, my heart, my soul.", ctx:"Stephen on Dilly. The agenbite of inwit — remorse of conscience — returns. He knows he will not save her. The sea imagery connects to ep. 3's drowned man."}
+    ]
+  },
+  {
+    num:11, title:"Sirens", subtitle:"The Ormond Hotel · 4 PM",
+    homer:"Sirens (Odyssey XII)", time:"4 PM", organ:"Ear", art:"Music", technique:"Fuga per canonem",pov:"Leopold Bloom",
+    setting:"The Ormond Hotel bar. Two barmaids preside. Boylan stops in before heading to Molly. Simon Dedalus and Ben Dollard sing. Bloom eats and writes.",
+    summary:"The prose becomes musical: rhythmic, onomatopoeic, full of refrains. The episode opens with a two-page 'overture' of fragments. Bloom listens to singing while consumed by thoughts of Boylan's imminent arrival at Eccles Street. He writes a letter to Martha Clifford. The episode ends with Bloom's fart timed to a tram — a deliberately deflating coda to the episode's beauty.",
+    characters:[
+      {init:"LB", name:"Leopold Bloom", role:"Odysseus tied to the mast", style:0, desc:"Cannot block his ears to the sirens of music and grief. Writes to Martha as displacement. His endurance through this hour is the episode's emotional spine."},
+      {init:"LB2", name:"Lydia &amp; Mina", role:"The Sirens", style:1, desc:"The two barmaids — 'bronze by gold' — their hair the episode's colour motif. Their beauty is real; their danger is that they make you forget."},
+      {init:"BB", name:"Blazes Boylan", role:"The rival departs", style:3, desc:"Stops at the bar briefly, jaunty, then leaves for Molly. Bloom knows. The clock ticks."}
+    ],
+    scenes:[
+      {title:"The overture — two pages of fragments", text:"Before the episode begins, two pages of fragments: snatches of dialogue, image, sound that will appear later. A musical overture. The most formally radical opening in the novel."},
+      {title:"Bronze by gold — the barmaids", text:"Lydia (bronze hair) and Mina (gold hair). Their flirtation with the bar's customers is the Siren song. Music as seduction; the bar as the rocks."},
+      {title:"Boylan leaves — Bloom waits", text:"Boylan drinks and departs for Eccles Street. Bloom sits in the dining room, alone with the knowledge. He orders food he barely eats. The clocks tick. 4:00 PM."},
+      {title:"The singing — 'The Croppy Boy'", text:"Ben Dollard sings the Irish rebel ballad — a young man's final confession before execution, betrayed by the priest. For Bloom it is unbearable beauty and unbearable relevance. He eats, writes to Martha, endures."},
+      {title:"The fart — deflation", text:"'Pprrpffrrppffff.' Bloom times his fart to a passing tram. The episode's gorgeous musical structure collapses into the body. Joyce's great joke and his deepest statement about art."}
+    ],
+    allusions:[
+      {source:"Sirens (Odyssey XII)", type:"Classical", text:"Odysseus is tied to the mast to hear the Sirens without being destroyed. Bloom has no mast — he endures through sheer will and the displacement of writing to Martha."},
+      {source:"'The Croppy Boy' — Irish rebel ballad", type:"Irish history / Music", text:"A young rebel's last confession before execution. The priest who hears him is a British officer in disguise. Betrayal, execution, the Church as coloniser's instrument — everything Stephen argues about Ireland in miniature."},
+      {source:"Martha / Flotow — Lionel's aria", type:"Opera", text:"Simon Dedalus sings 'When first I saw that form endearing' from Flotow's opera Martha. The name 'Martha' echoes Bloom's pen pal. The coincidence is not coincidental."},
+      {source:"The fugue form — Bach / counterpoint", type:"Music theory", text:"The episode is structured as a fuga per canonem — a canon fugue. Each 'voice' enters at a different moment with the same material. The overture states the themes; the episode develops them."}
+    ],
+    motifs:[
+      {title:"Bronze by gold", text:"The barmaids' hair colours. First words of the episode. A motif of physical beauty that is also a trap — the Siren colours."},
+      {title:"Music and forgetting", text:"Music makes you forget. The Sirens' song makes sailors forget home. Bloom cannot afford to forget, but he can't stop listening."},
+      {title:"The deflating fart", text:"Joyce's refusal to let the episode end in beauty. The body always reasserts itself. This is not irony — it is the novel's deepest commitment to the full human."}
+    ],
+    quotes:[
+      {text:"Bronze by gold heard the hoofirons, steelyringing imperthnthn thnthnthn.", ctx:"The overture's first line. The onomatopoeic steel of horseshoes on stone; a musical language replacing conventional prose."}
+    ]
+  },
+  {
+    num:12, title:"Cyclops", subtitle:"Barney Kiernan's pub · 5 PM",
+    homer:"Cyclops / Polyphemus (Odyssey IX)", time:"5 PM", organ:"Muscle", art:"Politics", technique:"Gigantism", pov:"Anonymous narrator + the Citizen",
+    setting:"Barney Kiernan's pub. A bitter nationalist drinker known as 'the Citizen' holds court. Bloom stumbles in looking for Martin Cunningham.",
+    summary:"Narrated by an anonymous, sarcastic unnamed drinker. The Citizen (based on Michael Cusack, founder of the GAA) is a one-eyed bigot — the Cyclops of the title. He taunts Bloom with anti-Semitism. Bloom responds with dignity. The episode alternates between the cynical narrator's voice and wildly inflated mock-epic insertions — everything described in gigantic terms.",
+    characters:[
+      {init:"LB", name:"Leopold Bloom", role:"Odysseus / 'Noman'", style:0, desc:"Enters the pub reluctantly, is drawn into an argument he can't win, and leaves with dignity. 'My name is Noman' — he refuses to be consumed by the Cyclops's nationalism."},
+      {init:"C", name:"The Citizen", role:"Polyphemus", style:1, desc:"One-eyed in mind if not body — a mono-perspective nationalist. His hatred of Bloom is tribal, reflexive, total. Based on the real Michael Cusack, GAA founder."}
+    ],
+    scenes:[
+      {title:"The pub — rhetoric and beer", text:"The narrator watches the Citizen hold court. Nationalist rhetoric, anti-English sentiment, anti-Semitism. Everyone drinks and agrees. The mock-epic insertions exaggerate everything to absurdity."},
+      {title:"Bloom's argument", text:"Challenged on his Jewish identity and his refusal of nationalism, Bloom responds: 'Mendelssohn was a jew and Karl Marx and Mercadante and Spinoza. And the Saviour was a jew.' The pub goes quiet."},
+      {title:"'Love is the opposite of hatred'", text:"Bloom's climactic statement: 'Force, hatred, history, all that. That's not life for men and women, insult and hatred. And everybody knows that it's the very opposite of that that is really life.' Nobody responds."},
+      {title:"The biscuit tin thrown", text:"As Bloom leaves in a carriage, the Citizen hurls a tin after it — echoing Polyphemus throwing rocks at Odysseus's boat. Bloom shouts back 'Mendelssohn' from the carriage. His escape is Odysseus's."}
+    ],
+    allusions:[
+      {source:"Polyphemus the Cyclops (Odyssey IX)", type:"Classical", text:"Odysseus blinds the Cyclops and escapes by calling himself 'Noman.' Bloom doesn't use a false name but refuses to be defined by the Citizen's categories — an act of identity as escape."},
+      {source:"Irish nationalism / the GAA", type:"Irish history", text:"The Citizen represents the cultural nationalist movement: Gaelic games, anti-English rhetoric, racial purity. Joyce presents it with affection and horror simultaneously."},
+      {source:"Mendelssohn, Marx, Spinoza, Jesus", type:"Jewish history / religion", text:"Bloom's list of Jewish achievers. The argument that Jewish contribution to civilisation refutes the Citizen's contempt. Simple, unanswerable, totally ignored."},
+      {source:"The mock-epic insertions", type:"Literary form", text:"The Citizen's dog becomes 'Garryowen, the Irish dog' described in Homeric epithets for 40 lines. The technique exposes Irish nationalism's grandiosity by out-grandiositying it."}
+    ],
+    motifs:[
+      {title:"One-eyed vision", text:"The Cyclops as emblem of mono-perspective thinking. Nationalism, like the Cyclops, has one eye — it sees only what confirms itself."},
+      {title:"Bloom as scapegoat", text:"Dublin's Jew — the figure on whom collective anxieties are projected. He absorbs it and refuses to become it."},
+      {title:"'Noman' — the refusal of identity", text:"Bloom refuses to be named by the Citizen's categories. Like Odysseus saying 'my name is Noman,' the refusal of the imposed name is survival."}
+    ],
+    quotes:[
+      {text:"Love, says Bloom. I mean the opposite of hatred. I must go now.", ctx:"Bloom's statement of the novel's moral. Simple, unheroic, awkward — and completely correct. He then leaves, which is also correct."}
+    ]
+  },
+  {
+    num:13, title:"Nausicaa", subtitle:"Sandymount Strand · 8 PM",
+    homer:"Nausicaa (Odyssey VI)", time:"8 PM", organ:"Eye, nose", art:"Painting", technique:"Tumescence / Detumescence", pov:"Gerty MacDowell then Bloom",
+    setting:"Sandymount Strand at dusk. Gerty MacDowell and her friends watch a church fireworks display. Bloom watches from a distance.",
+    summary:"The episode splits in two. The first half is narrated in the idiom of Victorian sentimental fiction and women's magazines — Gerty's consciousness mediated by pulp romance clichés. She gradually realises Bloom is watching her and deliberately shows her legs during the fireworks. The second half shifts to Bloom's prosaic interior monologue, post-climax. Gerty's limp — her defining 'flaw' — is revealed only at the end of her section.",
+    characters:[
+      {init:"G", name:"Gerty MacDowell", role:"Nausicaa", style:1, desc:"Young, romantic, lonely. Her consciousness is filtered through magazines and penny romances. She is not naive — she knows what she is doing. She limps."},
+      {init:"LB", name:"Leopold Bloom", role:"The watching stranger", style:0, desc:"Post-coital, meditative, gentler than usual. His reflections on women and desire are the most honestly male sections of the novel."}
+    ],
+    scenes:[
+      {title:"Gerty's section — the sentimental mode", text:"Gerty watches the fireworks and the stranger on the rocks. Her thoughts are mediated by the language of women's magazines — 'a perfect little gentleman,' 'her crowning glory, her wealth of wonderful hair.' Joyce parodies the mode while preserving Gerty's real interiority beneath it."},
+      {title:"The fireworks and what they conceal", text:"During the fireworks display, Bloom masturbates while watching Gerty lean back to see the rockets. The event is never directly stated — it is registered through the style's 'tumescence' and the subsequent 'detumescence.'"},
+      {title:"Gerty's limp revealed", text:"As she walks away, she is seen to limp. Bloom observes: 'Tight boots? No. She's lame! O!' A small recalibration. Her 'perfection' was always her own construction."},
+      {title:"Bloom's meditation — post-climax", text:"Bloom reflects on desire, women, the nature of attraction. He wonders about Molly and Boylan. He writes a message in the sand that the tide will erase. He watches a bat."}
+    ],
+    allusions:[
+      {source:"Nausicaa (Odyssey VI)", type:"Classical", text:"Nausicaa, the Phaeacian princess, discovers the naked Odysseus on the beach and offers hospitality. Gerty discovers the watching stranger and offers him — deliberately — a kind of gift."},
+      {source:"Victorian sentimental fiction", type:"Literary form", text:"The prose of the first half imitates the style of Maria Cummins, Mary Elizabeth Braddon, women's magazines, and sentimental penny novelettes. Not mockery — penetration: Joyce writes from inside a female consciousness shaped by these forms."},
+      {source:"The Marian fireworks — the church opposite", type:"Religion", text:"The fireworks are from a Marian devotional service. The Virgin Mary's colours — blue and white — counterpoint Gerty's decidedly un-virgin fantasy. The Church's ideal of woman and Gerty's reality coexist."},
+      {source:"'Sweets of Sin'", type:"Novel-internal", text:"The erotic novel Bloom bought for Molly in ep. 10. Its idiom is the idiom of Gerty's section — desire expressed through cliché."}
+    ],
+    motifs:[
+      {title:"The male gaze and its object", text:"The episode presents the gaze from both sides: Bloom watching, Gerty being watched and choosing what to show. Neither has the whole picture."},
+      {title:"The limp", text:"Gerty's concealed disability. In the sentimental world she inhabits, 'a slight defect' is fatal to romance. Joyce gives it to her as a mark of reality — she is more than her self-image."},
+      {title:"The tonal break", text:"At the exact moment of Bloom's climax, the prose style shifts from purple to plain. The body reasserts itself — as it does in ep. 11's fart."}
+    ],
+    quotes:[
+      {text:"That poised birdlike quality, the rare beauty of her little head, the swanlike neck and ivory skin — all these were hers.", ctx:"The sentimental mode parodied. But Joyce means it as well as mocks it — Gerty is both the cliché and the person behind it."}
+    ]
+  },
+  {
+    num:14, title:"Oxen of the Sun", subtitle:"National Maternity Hospital · 10 PM",
+    homer:"Oxen of the Sun (Odyssey XII)", time:"10 PM", organ:"Womb", art:"Medicine", technique:"Embryonic development", pov:"Various (historical pastiche)",
+    setting:"The National Maternity Hospital. Bloom visits Mina Purefoy, in labour for three days. He finds Stephen drinking with medical students.",
+    summary:"Joyce's tour de force of literary history: the prose moves through the entire history of English from Anglo-Saxon through Malory, the King James Bible, Browne, Pepys, Addison, Sterne, Goldsmith, Gibbon, Dickens, Pater, and collapses into quasi-American slang. The embryological development of the foetus parallels the development of English prose. Bloom is the responsible adult in a room of drunk young men.",
+    characters:[
+      {init:"LB", name:"Leopold Bloom", role:"Steadfast guardian", style:0, desc:"Arrived to check on Mina Purefoy. Ends up shepherding the drunken Stephen. His decency is constant through every prose style."},
+      {init:"SD", name:"Stephen Dedalus", role:"Drunk, brilliant, reckless", style:1, desc:"Drinking with medical students, blasphemous, funny, lost. Bloom watches him with concern."}
+    ],
+    scenes:[
+      {title:"The Anglo-Saxon opening", text:"The episode opens in alliterative Old English pastiche: 'Deshil Holles Eamus.' Each paragraph of this section adds a century of English prose development."},
+      {title:"The students' irreverence", text:"The medical students joke about birth, death, contraception, and the Church. Their blasphemy is the episode's 'sacrilege' — paralleling Odysseus's crew eating the sun god's oxen."},
+      {title:"Bloom watching Stephen", text:"Across every prose style, Bloom keeps watching Stephen — a young man wasting himself. His paternal concern is constant even as the language swirls."},
+      {title:"The collapse into slang", text:"The episode ends in near-unreadable American and Irish slang as everyone pours out to a pub. The birth of a baby and the death of coherent prose happen simultaneously."}
+    ],
+    allusions:[
+      {source:"The Oxen of the Sun (Odyssey XII)", type:"Classical", text:"Odysseus's crew eat the cattle of the sun god Helios against his orders — sacrilege punished by destruction. The medical students' mockery of fertility and birth is the equivalent sacrilege."},
+      {source:"Every era of English prose — Malory through Carlyle", type:"Literary history", text:"The episode is a complete anthology of English prose styles. Each style is both pastiche and genuine recreation — Joyce writes each one from the inside."},
+      {source:"Embryology — Aristotle through Harvey", type:"Science", text:"The development of the English prose parallels the development of the human embryo. The womb as the episode's organ; birth as its event."},
+      {source:"Mina Purefoy — the real suffering", text:"While the students joke about reproduction, a real woman is in labour for three days. Joyce never lets us forget the actual body the styles are being written around.", type:"Novel-internal"}
+    ],
+    motifs:[
+      {title:"Birth and style", text:"Every new prose style is a birth. The episode enacts what it describes — literary reproduction."},
+      {title:"Bloom as the adult", text:"Every other man in the room is drunk, young, or irreverent. Bloom is the only one who came to actually check on someone. His decency persists through every style."},
+      {title:"The slang finale", text:"The collapse into incoherent vernacular is both comic and terrifying — the death of the styles, like the death of innocence."}
+    ],
+    quotes:[
+      {text:"Before born babe bliss had. Within womb won he worship.", ctx:"The Anglo-Saxon opening. Alliterative, compressed, strange. The first style of English prose — and of Bloom's encounter with Stephen."}
+    ]
+  },
+  {
+    num:15, title:"Circe", subtitle:"Nighttown (Bella Cohen's brothel) · Midnight",
+    homer:"Circe (Odyssey X)", time:"~Midnight", organ:"Locomotor apparatus", art:"Magic", technique:"Hallucination", pov:"Bloom (mostly)",
+    setting:"Bella Cohen's brothel in Nighttown (Dublin's red-light district). Bloom follows the drunk Stephen through the brothel quarter.",
+    summary:"The longest episode (150+ pages), written as a play. The unconscious of both Bloom and Stephen erupts in theatrical hallucinations. Bloom is tried, becomes Lord Mayor, becomes a woman, is humiliated by Bella. The ghost of Stephen's mother appears. Stephen smashes a lamp with his ashplant. Bloom pays Bella and rescues Stephen in the alley. The ghost of Rudy appears at the very end.",
+    characters:[
+      {init:"LB", name:"Leopold Bloom", role:"Odysseus in Circe's palace", style:0, desc:"Everything suppressed in the previous 14 episodes erupts here. His deepest guilt, desires, and humiliations are staged."},
+      {init:"SD", name:"Stephen Dedalus", role:"Son found, lost again", style:1, desc:"Drunk, sees his mother's ghost. Smashes the chandelier with his ashplant — his gesture of refusal against her demand to repent."},
+      {init:"BC", name:"Bella Cohen", role:"Circe", style:3, desc:"The brothel madame. In the hallucination she becomes 'Bello' — a male dominatrix who humiliates Bloom. Transformation as the episode's mode."}
+    ],
+    scenes:[
+      {title:"Bloom's trial", text:"Bloom is tried for unspecified crimes. His accusers are everyone he has encountered — Martha, Gerty, the Citizen. He is both guilty and innocent of everything. The trial is the unconscious making explicit what the day has suppressed."},
+      {title:"Bloom becomes a woman", text:"In the hallucination he becomes female, is courted, gives birth to children. The episode's most radical transformation — identity as unstable, gendered as a performance."},
+      {title:"The ghost of Stephen's mother", text:"May Dedalus appears — 'in leper grey with a wreath of faded orange blossoms and a torn bridal veil... her face worn and noseless.' She demands Stephen repent. He refuses: 'Shite!' He smashes the light."},
+      {title:"Bloom rescues Stephen", text:"After Stephen is hit in the alley, Bloom crouches beside him — the father caring for the son. Stephen half-conscious. Bloom watches over him. The closest the novel comes to the meeting Homer's epic makes central."},
+      {title:"The vision of Rudy", text:"Rudy appears — the dead son — as a young boy in his Eton suit, reading. He doesn't see Bloom. The most heartbreaking image in the novel. Everything the day has been about arrives in a single vision."}
+    ],
+    allusions:[
+      {source:"Circe (Odyssey X)", type:"Classical", text:"Circe transforms men into swine. Every suppressed desire and fear is here transformed into theatrical spectacle. The brothel is the enchanted island; Bloom is Odysseus with the protecting herb Moly."},
+      {source:"Walpurgisnacht — Goethe's Faust", type:"Literary", text:"The night of witches, the eruption of the repressed. Goethe's scene in the Harz mountains is a direct structural parallel. Everything returns, nothing is hidden."},
+      {source:"Every previous episode", type:"Novel-internal", text:"Circe is the novel's unconscious — every character, image, phrase from the previous 14 episodes returns transformed. You get more from it the more of the novel you carry in your head."},
+      {source:"The ashplant — artist's weapon", type:"Novel-internal", text:"The stick first mentioned in ep. 1 finally performs its function: destruction of the old, refusal of the past's claims. Stephen breaks the light; he will not repent."}
+    ],
+    motifs:[
+      {title:"Transformation", text:"The episode's mode. Every stable identity — Bloom, Bello, Stephen's mother — is unstable here. The unconscious knows no fixed forms."},
+      {title:"Rudy's vision", text:"The emotional climax of the novel, though it is quiet and wordless. Everything the day has been about — the father's grief, the search for the son — arrives here."},
+      {title:"The ghost of May Dedalus", text:"The guilt Stephen has carried since ep. 1 is given a body. He refuses her demand. This is his liberation — and the beginning of his possible future as an artist."}
+    ],
+    quotes:[
+      {text:"(Stephen's mother, emaciated, rises stark through the floor, in leper grey with a wreath of faded orange blossoms and a torn bridal veil, her face worn and noseless.)", ctx:"The stage direction that makes explicit everything Stephen has been carrying. The body of his guilt, finally visible."}
+    ]
+  },
+  {
+    num:16, title:"Eumaeus", subtitle:"Cabman's shelter, Butt Bridge · 1 AM",
+    homer:"Eumaeus (Odyssey XIV)", time:"1 AM", organ:"Nerves", art:"Navigation", technique:"Narrative (old)", pov:"Bloom &amp; Stephen",
+    setting:"A cabman's shelter near Butt Bridge. Bloom and Stephen drink bad coffee and eat stale food after Nighttown.",
+    summary:"The prose is deliberately exhausted: full of clichés, misquotations, journalese, tautologies. A sailor named D.B. Murphy spins dubious stories. Bloom tries to befriend Stephen, steers him away from dangerous company, and shows him a photo of Molly. Stephen remains courteous but distant. They talk about music, race, and Ireland. Nobody is quite who they claim.",
+    characters:[
+      {init:"LB", name:"Leopold Bloom", role:"Eumaeus — the faithful guardian", style:0, desc:"Still carefully shepherding Stephen. Tries to befriend him, talks too much, is gently ignored. His paternal instinct is touching and slightly absurd."},
+      {init:"SD", name:"Stephen Dedalus", role:"The returning wanderer", style:1, desc:"Exhausted, polite, not quite present. He accepts Bloom's hospitality without reciprocating it emotionally."},
+      {init:"DB", name:"D.B. Murphy", role:"False Sinbad", style:3, desc:"A sailor with improbable stories. Possibly a fraud. Eumaeus is a shelter full of people who are not what they appear."}
+    ],
+    scenes:[
+      {title:"The cabman's shelter", text:"Stale food, bad coffee, the late-night crowd of sailors and night-workers. The prose enacts the exhaustion — every sentence is slightly wrong, slightly too long, slightly clichéd."},
+      {title:"Murphy's stories", text:"The sailor claims to know Bloom and to have been everywhere. His stories are unverifiable and probably false. The theme: false identity, the unreliable narrative."},
+      {title:"Bloom shows Stephen Molly's photo", text:"A peculiar moment of matchmaking. Bloom shows his wife's photo to this young man. Stephen looks politely. The Molly-Stephen encounter that doesn't happen — the novel's alternative future."},
+      {title:"Music and race", text:"They discuss Molly's concert career, nationalism, and the Irish Question. Stephen quotes Yeats without attribution. Bloom talks carefully around the things he can't say."}
+    ],
+    allusions:[
+      {source:"Eumaeus the swineherd (Odyssey XIV)", type:"Classical", text:"The faithful servant who shelters the disguised Odysseus on his return. The shelter is Eumaeus's hut; Bloom is both Odysseus and Eumaeus."},
+      {source:"The tired style — journalese and cliché", type:"Literary form", text:"The episode's technique enacts its theme. The nerves are exhausted; the prose reflects it. Every cliché is a frayed nerve ending."},
+      {source:"Skin-the-Goat — the Invincibles", type:"Irish history", text:"A man in the shelter is possibly Fitzharris, the cab driver who aided the Phoenix Park murderers in 1882. History, unverified, in a late-night café."}
+    ],
+    motifs:[
+      {title:"False identity", text:"Murphy's false stories; the possible Invincible; Bloom's partial truths. Nobody in Eumaeus is quite who they are. Like Odysseus in disguise."},
+      {title:"The photo of Molly", text:"Bloom's offer of his wife to Stephen — conscious or not — is the strangest, most human gesture in the episode. He wants connection; he doesn't know how."},
+      {title:"Bloom's over-talking", text:"He talks more than usual, fills the silence, steers. His care for Stephen is the episode's only warmth."}
+    ],
+    quotes:[
+      {text:"A sterling man, Mr Bloom said heartily... First rate, Bloom added, very prepossessing physique too, health in every line.", ctx:"Bloom over-praising. The exhausted prose style makes every compliment slightly off. He means it, but the style undoes him."}
+    ]
+  },
+  {
+    num:17, title:"Ithaca", subtitle:"7 Eccles Street · 2 AM",
+    homer:"Ithaca (Odyssey XVII)", time:"2 AM", organ:"Skeleton", art:"Science", technique:"Catechism (impersonal)", pov:"Bloom &amp; Stephen (Q&amp;A)",
+    setting:"The Bloom house. Bloom makes cocoa. They urinate in the garden together. Stephen leaves. Bloom gets into bed.",
+    summary:"Written as a scientific catechism — impersonal questions and answers with cosmic digression. 'What did Bloom do?' 'What did Stephen do?' Simple domestic actions (boiling a kettle, making cocoa) are described in the language of astrophysics and geology. The emotional climax of the novel is achieved through the most detached prose — Bloom's acceptance of everything, his equanimity.",
+    characters:[
+      {init:"LB", name:"Leopold Bloom", role:"Odysseus returned to Ithaca", style:0, desc:"Home at last. His equanimity is the novel's answer to Stephen's restlessness and its own formal complexity. He is ordinary; he is everything."},
+      {init:"SD", name:"Stephen Dedalus", role:"Son departing", style:1, desc:"Leaves without accepting Bloom's offer to stay. The symbolic adoption doesn't quite happen. He goes back into the night — possibly changed, possibly not."}
+    ],
+    scenes:[
+      {title:"Making cocoa — cosmic domesticity", text:"'What did Bloom do first? He lit one of two candles... What did he do next? He poured two glasses of water...' Every domestic action is described with scientific precision and cosmic perspective. The kettle boiling is treated with the same gravity as a star."},
+      {title:"Urinating in the garden — together", text:"Bloom and Stephen urinate side by side in the garden, looking at the stars. The novel's most understated communion — two men, one act, the cosmos above them."},
+      {title:"Stephen's departure", text:"He declines Bloom's invitation to stay. They stand at the door. A distant church bell. 'What sound accompanied his departure? The double reverberation of retreating footsteps on the heavenborn earth.' Stephen is gone."},
+      {title:"Bloom gets into bed", text:"Molly is asleep. He notices the indentation of another body in the bed — Boylan's visit. He registers it. 'What were his reflections? If he had smiled, why would he have smiled? Because it behove him...' His answer is equanimity."},
+      {title:"The black dot — the full stop", text:"The episode ends with Bloom curled in the foetal position, his consciousness dissolving into sleep. The narration asks: 'Where?' and answers with a single large dot — the novel's fullest silence."}
+    ],
+    allusions:[
+      {source:"The Catechism — Catholic question and answer", type:"Religion", text:"The form of religious instruction: 'Q: What is the Eucharist? A:...' Joyce applies the form to the domestic, stripping the sacred of special status by giving the ordinary the same treatment."},
+      {source:"Sinbad the Sailor / Aladdin", type:"Folklore", text:"The last question before the full stop: 'Going to a bed. Going to a dark bed. There was a woman there, going to a dark warm sleeping bed... Sinbad the Sailor and Tinbad the Tailor...' The mind dissolving into childhood stories."},
+      {source:"Astrophysics and geology", type:"Science", text:"The cosmic scale intrudes at every point — the age of the earth, the distance of stars, the improbability of human life. Bloom's equanimity is earned against this scale, not despite it."}
+    ],
+    motifs:[
+      {title:"Equanimity", text:"The novel's moral answer. Not happiness, not forgiveness, but equanimity — the capacity to accept what is. 'If he had smiled why would he have smiled? Because it behoved him.'"},
+      {title:"The black dot", text:"The full stop that ends Bloom's section. The largest silence in the novel. Everything has been said; nothing needs adding."},
+      {title:"Rudy — the final thought", text:"Bloom's last conscious thought before sleep is of Rudy — the dead son. The day began with loss and ends with loss; what has changed is Bloom's capacity to hold it."}
+    ],
+    quotes:[
+      {text:"Going to a dark bed. There was a shut door. Nothing. There was nowhere. Going to a dark bed there was a warm someone.", ctx:"The novel's last moment of Bloom's consciousness — the sentence dissolving into sleep. Thought becomes nonsense becomes rest. The full stop follows."}
+    ]
+  },
+  {
+    num:18, title:"Penelope", subtitle:"7 Eccles Street, bed · No fixed time",
+    homer:"Penelope (Odyssey XXIII)", time:"∞", organ:"Flesh", art:"None", technique:"Monologue (female)", pov:"Molly Bloom",
+    setting:"Molly Bloom in bed, half-awake in the small hours after Bloom returns.",
+    summary:"Eight sentences without punctuation — no periods, no commas. Molly thinks about Boylan, about Bloom, about her girlhood in Gibraltar, about men and women, about sex and singing and her life. It ends with her memory of saying yes to Bloom on Howth Head. The novel's great affirmation: 'and yes I said yes I will Yes.'",
+    characters:[
+      {init:"MB", name:"Molly Bloom", role:"Penelope — not passive", style:0, desc:"Sharp, sensuous, funny, honest. Her consciousness is not mediated by any literary style — it is the pre-style from which all styles come. The novel's final, grounding voice."}
+    ],
+    scenes:[
+      {title:"Boylan — the physical fact", text:"Molly thinks about her afternoon with Boylan. She is neither triumphant nor guilty — she assesses it practically and sensually. She compares him to Bloom, not entirely in Boylan's favour."},
+      {title:"Bloom — the long marriage", text:"Her thoughts about Bloom are complex: irritated, fond, exasperated, tender. She knows him completely. 'Yes because he never did a thing like that before...' — the opening sentence loops back to the closing one."},
+      {title:"Gibraltar — the past", text:"Her girlhood in Gibraltar, her mother (Spanish, died young), the soldiers, the sea. Her consciousness is deeply rooted in the Mediterranean world — Odysseus's world, Penelope's world."},
+      {title:"The four yeses — the ending", text:"'and yes I said yes I will Yes.' The capital Y of the final Yes is the novel's sunrise. It is Molly's first yes to Bloom on Howth Hill — and her yes to life itself. The novel ends not with death or irony but with the body's assent."}
+    ],
+    allusions:[
+      {source:"Penelope (Odyssey XXIII)", type:"Classical", text:"Penelope weaves and unweaves her tapestry, delaying the suitors until Odysseus returns. Molly's thoughts weave and unweave — she circles Bloom without arriving, then arrives."},
+      {source:"Gibraltar — the Mediterranean world", type:"Geography / history", text:"Molly grew up at the edge of Europe and Africa, at the Mediterranean. She is Calypso's island, Penelope's Ithaca, and the Odyssey's world compressed into one woman."},
+      {source:"The Nietzschean 'yes'", type:"Philosophy", text:"Nietzsche's philosophy of affirmation: the capacity to say yes to life in its entirety, including suffering. Molly's yes is this affirmation — not naivety, but acceptance of everything."},
+      {source:"Howth Head — the seedcake memory", type:"Novel-internal", text:"The memory first glimpsed in ep. 8 arrives in full. The same moment from two perspectives: Bloom's 'she gave me in my mouth the seedcake warm' and Molly's 'I put my arms around him.'"}
+    ],
+    motifs:[
+      {title:"The eight sentences", text:"The entire episode is eight unpunctuated sentences. Structure without punctuation — the mind flowing in great arcs rather than stopped by full stops."},
+      {title:"The yes", text:"Occurs dozens of times throughout the episode and four times in the closing lines. The novel's answer to everything: nihilism, colonialism, paralysis, grief. Yes."},
+      {title:"Penelope weaving", text:"Molly's thoughts circle and digress — but they arrive. The weaving is not evasion; it is how consciousness works. She comes back to Bloom; she always comes back to Bloom."}
+    ],
+    quotes:[
+      {text:"...and yes I said yes I will Yes.", ctx:"The novel's last words. A sentence fragment ending a sentence that began 45 pages earlier. The capital Y is the only typographical departure in the episode — Joyce's sunrise."}
+    ]
+  }
+];
+
+function renderEpisodes() {
+  const list = document.getElementById('ep-list');
+  const parts = [
+    {label:'Part I — The Telemachiad', eps:[1,2,3]},
+    {label:'Part II — The Odyssey', eps:[4,5,6,7,8,9,10,11,12,13,14,15]},
+    {label:'Part III — The Nostos', eps:[16,17,18]}
+  ];
+  let html = '';
+  parts.forEach(part => {
+    html += `<div class="book-section-label">${part.label}</div>`;
+    part.eps.forEach(n => {
+      const ep = episodes[n-1];
+      html += `<div class="ep-item" id="ep-${ep.num}">
+        <div class="ep-header" onclick="toggleEp(${ep.num})">
+          <div class="ep-num-badge">${ep.num}</div>
+          <div class="ep-meta">
+            <div class="ep-title">${ep.title}</div>
+            <div class="ep-subtitle">${ep.subtitle}</div>
+          </div>
+          <i class="ti ti-chevron-down ep-chevron" aria-hidden="true"></i>
+        </div>
+        <div class="ep-body">
+          <div class="meta-grid">
+            <div class="mcard"><div class="ml">Homer</div><div class="mv">${ep.homer}</div></div>
+            <div class="mcard"><div class="ml">Time</div><div class="mv">${ep.time}</div></div>
+            <div class="mcard"><div class="ml">Organ / Art</div><div class="mv">${ep.organ} / ${ep.art}</div></div>
+            <div class="mcard"><div class="ml">Technique</div><div class="mv">${ep.technique}</div></div>
+            <div class="mcard"><div class="ml">POV</div><div class="mv">${ep.pov}</div></div>
+          </div>
+          <p class="ep-prose"><strong>Setting:</strong> ${ep.setting}</p>
+          <p class="ep-prose"><strong>What happens:</strong> ${ep.summary}</p>
+          ${ep.characters && ep.characters.length ? `
+          <div class="ep-section-label">Characters</div>
+          <div class="char-grid">${ep.characters.map((c,i) => `
+            <div class="char-card">
+              <div class="char-avatar" style="${AV_STYLES[c.style]}">${c.init}</div>
+              <div class="char-name">${c.name}</div>
+              <div class="char-role">${c.role}</div>
+              <div class="char-desc">${c.desc}</div>
+            </div>`).join('')}</div>` : ''}
+          <div class="ep-section-label">Scene by scene</div>
+          <div class="scene-list">${ep.scenes.map((s,i) => `
+            <div class="scene">
+              <div class="scene-num">${i+1}</div>
+              <div>
+                <div class="scene-title">${s.title}</div>
+                <div class="scene-text">${s.text}</div>
+              </div>
+            </div>`).join('')}</div>
+          <div class="ep-section-label">Allusions &amp; references</div>
+          <div class="allusions-wrap">${ep.allusions.map(a => `
+            <div class="allusion">
+              <div class="allusion-head">
+                <span class="allusion-source">${a.source}</span>
+                <span class="allusion-type">${a.type}</span>
+              </div>
+              <div class="allusion-text">${a.text}</div>
+            </div>`).join('')}</div>
+          <div class="ep-section-label">Key motifs</div>
+          <div class="motif-grid">${ep.motifs.map(m => `
+            <div class="motif">
+              <div class="motif-title">${m.title}</div>
+              <div class="motif-text">${m.text}</div>
+            </div>`).join('')}</div>
+          ${ep.quotes && ep.quotes.length ? `
+          <div class="ep-section-label">Key passages</div>
+          ${ep.quotes.map(q => `
+            <div class="quote-block">
+              <div class="quote-text">${q.text}</div>
+              <div class="quote-ctx">${q.ctx}</div>
+            </div>`).join('')}` : ''}
+          <button class="sendprompt-btn" onclick="sendPrompt('Tell me more about the allusions and references in episode ${ep.num} ${ep.title}')">More on allusions ↗</button>
+          <button class="sendprompt-btn" onclick="sendPrompt('How does episode ${ep.num} ${ep.title} connect to the rest of Ulysses?')">Connections forward ↗</button>
+        </div>
+      </div>`;
+    });
+  });
+  list.innerHTML = html;
+}
+
+function toggleEp(num) {
+  document.getElementById('ep-'+num).classList.toggle('open');
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${name}')"]`).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+renderEpisodes();
+</script>
